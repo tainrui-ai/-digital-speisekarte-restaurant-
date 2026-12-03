@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asia Garden Ottobrunn – Mobile Speisekarte</title>
+  <title>Asia Garden Ottobrunn – Mobile Speisekarte &amp; Vorbestellung</title>
   <style>
     :root {
       --bg: #faf7f2;
@@ -18,6 +18,8 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { overflow-x: hidden; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -97,11 +99,8 @@
     }
 
     .controls {
-      padding: 16px 16px 8px;
-      position: sticky;
-      top: 0;
+      padding: 14px 16px 6px;
       background: var(--bg);
-      z-index: 20;
     }
 
     .search-box {
@@ -120,23 +119,18 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-
-    .tabs::-webkit-scrollbar { display: none; }
 
     .tab {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 7px 14px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -145,6 +139,25 @@
       color: #fff;
       border-color: var(--accent);
     }
+
+    .back-top-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 76px;
+      background: #2b221e;
+      color: #fff6ee;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      display: none;
+      z-index: 25;
+    }
+
+    .back-top-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
 
     main { padding: 6px 16px 16px; }
 
@@ -177,6 +190,16 @@
       gap: 12px;
     }
 
+    .item-info { min-width: 0; flex: 1; }
+
+    .item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .item-num {
       display: inline-block;
       font-size: 11px;
@@ -200,6 +223,41 @@
     }
 
     .price.muted { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+
+    .add-btn {
+      border: 1px solid var(--accent);
+      background: #fff;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--pill);
+      border-radius: 999px;
+      padding: 2px 6px;
+    }
+
+    .qty-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .qty-val { font-size: 13px; font-weight: 700; min-width: 14px; text-align: center; }
 
     .tag {
       display: inline-block;
@@ -225,7 +283,7 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 12px;
       z-index: 30;
     }
 
@@ -233,26 +291,28 @@
       max-width: 540px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 10px;
+      grid-template-columns: 0.9fr 1fr 1.25fr;
+      gap: 8px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 14px;
+      padding: 11px 8px;
+      font-size: 13px;
       font-weight: 650;
       text-decoration: none;
       cursor: pointer;
       border: none;
+      white-space: nowrap;
     }
 
     .btn-call { background: var(--pill); color: var(--ink); }
-    .btn-reserve { background: var(--accent); color: #fff; }
+    .btn-reserve { background: #2b221e; color: #fff; }
+    .btn-order { background: var(--accent); color: #fff; }
 
     .modal-backdrop {
       position: fixed; inset: 0;
@@ -269,6 +329,8 @@
       background: var(--surface);
       width: 100%;
       max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
       padding: 20px 18px 24px;
@@ -278,7 +340,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .close-btn {
@@ -290,8 +352,36 @@
       cursor: pointer;
     }
 
+    .pay-note {
+      background: var(--pill);
+      color: var(--ink);
+      font-size: 12.5px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cart-list { margin-bottom: 12px; }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 0 14px;
+    }
+
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 10px; min-width: 0; }
     .field.full { grid-column: span 2; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .field input { width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
@@ -304,15 +394,28 @@
       border: none;
       padding: 13px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--pill);
+      color: var(--ink);
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="demo-banner" data-i18n="demoBanner">
-    Mobile Speisekarte (ohne PDF-Download) · Inkl. Online-Reservierung
+    Mobile Speisekarte (ohne PDF-Download) · Vorbestellung &amp; Tischreservierung per E-Mail
   </div>
 
   <div class="container">
@@ -334,7 +437,7 @@
       </div>
     </header>
 
-    <div class="controls">
+    <div class="controls" id="controlsBar">
       <input type="search" id="searchInput" class="search-box" placeholder="Gericht oder Nr. suchen (z. B. Ente, 46, Sushi)..." />
       <div class="tabs" id="categoryTabs"></div>
     </div>
@@ -342,18 +445,22 @@
     <main id="menuContainer"></main>
   </div>
 
+  <button class="back-top-btn" id="backTopBtn">↑ Kategorien</button>
+
   <div class="bottom-bar">
     <div class="bottom-inner">
       <a class="btn btn-call" href="tel:+498966059862" id="btnCall">📞 Anrufen</a>
-      <button class="btn btn-reserve" id="openReserve">📅 Tisch reservieren</button>
+      <button class="btn btn-reserve" id="openReserve">📅 Tisch</button>
+      <button class="btn btn-order" id="openOrder">🛒 Bestellen (0)</button>
     </div>
   </div>
 
+  <!-- Table Reservation Modal -->
   <div class="modal-backdrop" id="reserveModal">
     <div class="modal">
       <div class="modal-header">
         <h2 style="font-size: 18px;" id="modalTitle">Schnelle Tischreservierung</h2>
-        <button class="close-btn" id="closeReserve" aria-label="Close">✕</button>
+        <button class="close-btn" data-close="reserveModal" aria-label="Close">✕</button>
       </div>
       <form id="reserveForm">
         <div class="form-grid">
@@ -385,16 +492,64 @@
     </div>
   </div>
 
+  <!-- Food Pre-order Modal (No Online Payment) -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 style="font-size: 18px;" id="orderModalTitle">Vorbestellung zur Abholung</h2>
+        <button class="close-btn" data-close="orderModal" aria-label="Close">✕</button>
+      </div>
+      <div class="pay-note" id="payNote">
+        Keine Online-Zahlung nötig – Zahlung bequem bei Abholung im Restaurant.
+      </div>
+      <div id="cartItems" class="cart-list"></div>
+      <div id="cartTotalRow" class="cart-total"></div>
+      <form id="orderForm">
+        <div class="form-grid">
+          <div class="field">
+            <label id="lblOrdName">Ihr Name</label>
+            <input type="text" id="ordName" required placeholder="Max Mustermann" />
+          </div>
+          <div class="field">
+            <label id="lblOrdPhone">Telefon</label>
+            <input type="tel" id="ordPhone" required placeholder="0170 1234567" />
+          </div>
+          <div class="field">
+            <label id="lblOrdDate">Abholdatum</label>
+            <input type="date" id="ordDate" required />
+          </div>
+          <div class="field">
+            <label id="lblOrdTime">Abholzeit</label>
+            <input type="time" id="ordTime" value="18:30" required />
+          </div>
+          <div class="field full">
+            <label id="lblOrdNotes">Wünsche / Hinweise (optional)</label>
+            <input type="text" id="ordNotes" placeholder="z. B. wenig scharf, extra Stäbchen" />
+          </div>
+        </div>
+        <button type="submit" class="submit-btn" id="btnSendOrder">
+          Vorbestellung per E-Mail an info.asiagarden@gmail.com senden
+        </button>
+        <button type="button" class="copy-btn" id="btnCopyOrder">
+          Bestelltext kopieren
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const uiText = {
       de: {
-        demoBanner: "Mobile Speisekarte (ohne PDF-Download) · Direkt abrufbar",
+        demoBanner: "Mobile Speisekarte (ohne PDF-Download) · Vorbestellung & Tischreservierung per E-Mail",
         brandTag: "Ottobrunn · Digitale Speisekarte",
         subtitle: "Chinesische, mongolische & panasiatische Küche · Buffet & À-la-carte",
         hours: "🕒 Täglich 11:30–15:00 & 17:30–23:00",
         searchPlaceholder: "Gericht oder Nr. suchen (z. B. Ente, 46, Sushi)...",
+        backTop: "↑ Kategorien",
         btnCall: "📞 Anrufen",
-        btnReserve: "📅 Tisch reservieren",
+        btnReserve: "📅 Tisch",
+        btnOrder: "🛒 Bestellen",
+        add: "+ Wählen",
         modalTitle: "Schnelle Tischreservierung",
         lblName: "Ihr Name",
         lblGuests: "Personen",
@@ -402,18 +557,34 @@
         lblTime: "Uhrzeit",
         lblNotes: "Hinweis (optional)",
         btnSendEmail: "Per E-Mail an info.asiagarden@gmail.com senden",
+        orderModalTitle: "Vorbestellung zur Abholung",
+        payNote: "Keine Online-Zahlung nötig – Zahlung bequem bei Abholung im Restaurant.",
+        lblOrdName: "Ihr Name",
+        lblOrdPhone: "Telefon",
+        lblOrdDate: "Abholdatum",
+        lblOrdTime: "Abholzeit",
+        lblOrdNotes: "Wünsche / Hinweise (optional)",
+        btnSendOrder: "Vorbestellung per E-Mail senden",
+        btnCopyOrder: "Bestelltext kopieren",
+        copied: "Bestelltext kopiert!",
+        cartEmpty: "Noch keine Gerichte ausgewählt. Tippen Sie auf „+ Wählen“ bei den Gerichten.",
+        totalLabel: "Geschätzte Summe",
+        plusCardNote: " (+ Positionen lt. Karte)",
         empty: "Kein passendes Gericht gefunden.",
         onRequest: "lt. Karte",
         exclDrinks: "zzgl. Getränke"
       },
       en: {
-        demoBanner: "Mobile Menu (No PDF Download) · Instant Access",
+        demoBanner: "Mobile Menu (No PDF Download) · Pre-Order & Table Booking via Email",
         brandTag: "Ottobrunn · Digital Menu",
         subtitle: "Chinese, Mongolian & Pan-Asian Cuisine · Buffet & À la carte",
         hours: "🕒 Daily 11:30–15:00 & 17:30–23:00",
         searchPlaceholder: "Search dish or number (e.g. duck, 46, sushi)...",
-        btnCall: "📞 Call Now",
-        btnReserve: "📅 Book a Table",
+        backTop: "↑ Categories",
+        btnCall: "📞 Call",
+        btnReserve: "📅 Table",
+        btnOrder: "🛒 Order",
+        add: "+ Add",
         modalTitle: "Quick Table Reservation",
         lblName: "Your Name",
         lblGuests: "Guests",
@@ -421,6 +592,19 @@
         lblTime: "Time",
         lblNotes: "Notes (optional)",
         btnSendEmail: "Send via Email to info.asiagarden@gmail.com",
+        orderModalTitle: "Pre-Order for Pickup",
+        payNote: "No online payment needed – pay conveniently at pickup in the restaurant.",
+        lblOrdName: "Your Name",
+        lblOrdPhone: "Phone",
+        lblOrdDate: "Pickup Date",
+        lblOrdTime: "Pickup Time",
+        lblOrdNotes: "Notes (optional)",
+        btnSendOrder: "Send Pre-Order via Email",
+        btnCopyOrder: "Copy Order Text",
+        copied: "Order text copied!",
+        cartEmpty: "No dishes selected yet. Tap \"+ Add\" on any dish to start your order.",
+        totalLabel: "Estimated Total",
+        plusCardNote: " (+ menu-priced items)",
         empty: "No matching dishes found.",
         onRequest: "see menu",
         exclDrinks: "excl. drinks"
@@ -442,65 +626,65 @@
 
     const menuItems = [
       // Buffet
-      { cat: "buffet", buffet: true, deName: "Mittagsbuffet (Mo – Sa)", enName: "Lunch Buffet (Mon – Sat)", deDesc: "11:30–15:00 Uhr · Sushi, Salate, warme Gerichte & Dessert · Kinder (5–10 J.): 8,90 €", enDesc: "11:30–15:00 · Sushi, salads, hot dishes & dessert · Kids (5–10 yrs): €8.90", price: "16,90 €" },
-      { cat: "buffet", buffet: true, deName: "Sonn- & Feiertagsbuffet", enName: "Sunday & Holiday Buffet", deDesc: "Ganztägig reichhaltiges Buffet inkl. mongolischem Grill & Sushi · Kinder (5–10 J.): 13,90 €", enDesc: "Grand buffet incl. Mongolian grill & sushi · Kids (5–10 yrs): €13.90", price: "26,90 €" },
-      { cat: "buffet", buffet: true, deName: "Abendsbuffet (Mo – So)", enName: "Dinner Buffet (Mon – Sun)", deDesc: "17:30–23:00 Uhr · Inkl. frischem mongolischem Grill, Meeresfrüchten & Sushi · Kinder (5–10 J.): 13,90 €", enDesc: "17:30–23:00 · Includes Mongolian grill, seafood & sushi · Kids (5–10 yrs): €13.90", price: "26,90 €" },
+      { cat: "buffet", buffet: true, deName: "Mittagsbuffet (Mo – Sa)", enName: "Lunch Buffet (Mon – Sat)", deDesc: "11:30–15:00 Uhr · Sushi, Salate, warme Gerichte & Dessert · Kinder (5–10 J.): 8,90 €", enDesc: "11:30–15:00 · Sushi, salads, hot dishes & dessert · Kids (5–10 yrs): €8.90", price: "16,90 €", numPrice: 16.90 },
+      { cat: "buffet", buffet: true, deName: "Sonn- & Feiertagsbuffet", enName: "Sunday & Holiday Buffet", deDesc: "Ganztägig reichhaltiges Buffet inkl. mongolischem Grill & Sushi · Kinder (5–10 J.): 13,90 €", enDesc: "Grand buffet incl. Mongolian grill & sushi · Kids (5–10 yrs): €13.90", price: "26,90 €", numPrice: 26.90 },
+      { cat: "buffet", buffet: true, deName: "Abendsbuffet (Mo – So)", enName: "Dinner Buffet (Mon – Sun)", deDesc: "17:30–23:00 Uhr · Inkl. frischem mongolischem Grill, Meeresfrüchten & Sushi · Kinder (5–10 J.): 13,90 €", enDesc: "17:30–23:00 · Includes Mongolian grill, seafood & sushi · Kids (5–10 yrs): €13.90", price: "26,90 €", numPrice: 26.90 },
 
       // Soups
-      { cat: "soups", num: "3", tagDe: "Scharf", tagEn: "Spicy", deName: "Royal Garden Suppe", enName: "Royal Garden Soup", deDesc: "Mit Hummerkrabben, Mango, Champignons und Gemüse", enDesc: "With king prawns, mango, mushrooms and vegetables", price: "7,50 €" },
-      { cat: "soups", num: "4", deName: "Royal Pekingsuppe", enName: "Royal Peking Soup", deDesc: "Leicht süß-sauer-scharf nach klassischer Art", enDesc: "Mildly sweet, sour and spicy classic style", price: "3,90 €" },
-      { cat: "soups", num: "5", deName: "Gemüsesuppe mit Glasnudeln", enName: "Vegetable & Glass Noodle Soup", deDesc: "Klare Brühe mit frischem Gemüse und Glasnudeln", enDesc: "Clear broth with fresh vegetables and glass noodles", price: "3,50 €" },
-      { cat: "soups", num: "6", tagDe: "Sehr scharf", tagEn: "Very spicy", deName: "Kung-Fu-Suppe", enName: "Kung-Fu Soup", deDesc: "Feurige Suppe mit Hühnerfleisch", enDesc: "Hot & spicy soup with chicken", price: "4,90 €" },
-      { cat: "soups", deName: "Wan-Tan-Suppe (Shanghai Art)", enName: "Wonton Soup (Shanghai Style)", deDesc: "Hausgemachte Teigtaschen in kräftiger Brühe", enDesc: "Savory dumplings in clear house broth", price: "5,50 €" },
-      { cat: "soups", deName: "Eierblumensuppe", enName: "Egg Drop Soup", deDesc: "Milde Suppe mit Hühnerfleisch", enDesc: "Mild egg drop soup with chicken", price: "3,90 €" },
+      { cat: "soups", num: "3", tagDe: "Scharf", tagEn: "Spicy", deName: "Royal Garden Suppe", enName: "Royal Garden Soup", deDesc: "Mit Hummerkrabben, Mango, Champignons und Gemüse", enDesc: "With king prawns, mango, mushrooms and vegetables", price: "7,50 €", numPrice: 7.50 },
+      { cat: "soups", num: "4", deName: "Royal Pekingsuppe", enName: "Royal Peking Soup", deDesc: "Leicht süß-sauer-scharf nach klassischer Art", enDesc: "Mildly sweet, sour and spicy classic style", price: "3,90 €", numPrice: 3.90 },
+      { cat: "soups", num: "5", deName: "Gemüsesuppe mit Glasnudeln", enName: "Vegetable & Glass Noodle Soup", deDesc: "Klare Brühe mit frischem Gemüse und Glasnudeln", enDesc: "Clear broth with fresh vegetables and glass noodles", price: "3,50 €", numPrice: 3.50 },
+      { cat: "soups", num: "6", tagDe: "Sehr scharf", tagEn: "Very spicy", deName: "Kung-Fu-Suppe", enName: "Kung-Fu Soup", deDesc: "Feurige Suppe mit Hühnerfleisch", enDesc: "Hot & spicy soup with chicken", price: "4,90 €", numPrice: 4.90 },
+      { cat: "soups", deName: "Wan-Tan-Suppe (Shanghai Art)", enName: "Wonton Soup (Shanghai Style)", deDesc: "Hausgemachte Teigtaschen in kräftiger Brühe", enDesc: "Savory dumplings in clear house broth", price: "5,50 €", numPrice: 5.50 },
+      { cat: "soups", deName: "Eierblumensuppe", enName: "Egg Drop Soup", deDesc: "Milde Suppe mit Hühnerfleisch", enDesc: "Mild egg drop soup with chicken", price: "3,90 €", numPrice: 3.90 },
 
       // Starters & Salad
-      { cat: "starters", num: "10", tagDe: "Scharf", tagEn: "Spicy", deName: "Frühlingsrolle (Hausgemacht)", enName: "Homemade Spring Roll", deDesc: "Mit Chinakohl, Chili und extra Erdnusssoße", enDesc: "With Chinese cabbage, chili and peanut sauce", price: "4,90 €" },
-      { cat: "starters", num: "11", deName: "Spezial Frühlingsrolle (Hausgemacht)", enName: "Special Homemade Spring Roll", deDesc: "Mit Gemüse, Hühnerfleischfüllung und süß-sauer Soße", enDesc: "Stuffed with vegetables & chicken, sweet & sour sauce", price: "6,50 €" },
-      { cat: "starters", num: "12", deName: "Wan-Tan gebacken", enName: "Crispy Fried Wontons", deDesc: "Mit Hühnerfleischfüllung und süß-sauer Soße", enDesc: "With chicken filling and sweet & sour dip", price: "4,90 €" },
-      { cat: "starters", num: "14", deName: "Mini-Frühlingsrollen", enName: "Mini Spring Rolls", deDesc: "Knusprig mit Gemüsefüllung", enDesc: "Crispy rolls with vegetable filling", price: "3,90 €" },
-      { cat: "starters", num: "15", deName: "Gemischter Salat", enName: "Mixed Salad", deDesc: "Frischer Saisonsalat mit Hausdressing", enDesc: "Fresh seasonal salad with house dressing", price: "3,90 €" },
-      { cat: "starters", deName: "Krupuk (Krabbenchips)", enName: "Prawn Crackers", deDesc: "Knusprige Krabbenchips", enDesc: "Crispy shrimp chips", price: "3,50 €" },
-      { cat: "starters", deName: "Gebackene Hummerkrabben (4 Stk.)", enName: "Crispy Battered King Prawns (4 pcs)", deDesc: "Serviert mit süß-sauer Soße", enDesc: "Served with sweet & sour sauce", price: "7,90 €" },
+      { cat: "starters", num: "10", tagDe: "Scharf", tagEn: "Spicy", deName: "Frühlingsrolle (Hausgemacht)", enName: "Homemade Spring Roll", deDesc: "Mit Chinakohl, Chili und extra Erdnusssoße", enDesc: "With Chinese cabbage, chili and peanut sauce", price: "4,90 €", numPrice: 4.90 },
+      { cat: "starters", num: "11", deName: "Spezial Frühlingsrolle (Hausgemacht)", enName: "Special Homemade Spring Roll", deDesc: "Mit Gemüse, Hühnerfleischfüllung und süß-sauer Soße", enDesc: "Stuffed with vegetables & chicken, sweet & sour sauce", price: "6,50 €", numPrice: 6.50 },
+      { cat: "starters", num: "12", deName: "Wan-Tan gebacken", enName: "Crispy Fried Wontons", deDesc: "Mit Hühnerfleischfüllung und süß-sauer Soße", enDesc: "With chicken filling and sweet & sour dip", price: "4,90 €", numPrice: 4.90 },
+      { cat: "starters", num: "14", deName: "Mini-Frühlingsrollen", enName: "Mini Spring Rolls", deDesc: "Knusprig mit Gemüsefüllung", enDesc: "Crispy rolls with vegetable filling", price: "3,90 €", numPrice: 3.90 },
+      { cat: "starters", num: "15", deName: "Gemischter Salat", enName: "Mixed Salad", deDesc: "Frischer Saisonsalat mit Hausdressing", enDesc: "Fresh seasonal salad with house dressing", price: "3,90 €", numPrice: 3.90 },
+      { cat: "starters", deName: "Krupuk (Krabbenchips)", enName: "Prawn Crackers", deDesc: "Knusprige Krabbenchips", enDesc: "Crispy shrimp chips", price: "3,50 €", numPrice: 3.50 },
+      { cat: "starters", deName: "Gebackene Hummerkrabben (4 Stk.)", enName: "Crispy Battered King Prawns (4 pcs)", deDesc: "Serviert mit süß-sauer Soße", enDesc: "Served with sweet & sour sauce", price: "7,90 €", numPrice: 7.90 },
 
       // Rice & Noodles
-      { cat: "riceNoodles", num: "22", deName: "Gebratener Reis mit Hühnerfleisch", enName: "Fried Rice with Chicken", deDesc: "Mit frischem Gemüse und Ei", enDesc: "With fresh vegetables and egg", price: "12,90 €" },
-      { cat: "riceNoodles", num: "26", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Nasi-Goreng", enName: "Nasi Goreng", deDesc: "Gebratener Reis mit Huhn, Krabben, Schwein, Curry & Ei", enDesc: "Fried rice with chicken, prawns, pork, curry & egg", price: "14,90 €" },
-      { cat: "riceNoodles", num: "31", deName: "Gebratene Nudeln mit Hühnerfleisch", enName: "Fried Noodles with Chicken", deDesc: "Mit Ei aus dem Wok", enDesc: "Wok-fried noodles with chicken and egg", price: "13,90 €" },
-      { cat: "riceNoodles", num: "32", deName: "Nudeln Spezial", enName: "Special Fried Noodles", deDesc: "Mit Krabben, Huhn, Schwein, Gemüse und Ei", enDesc: "With prawns, chicken, pork, vegetables and egg", price: "14,90 €" },
-      { cat: "riceNoodles", num: "35", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Bami-Goreng", enName: "Bami Goreng", deDesc: "Gebratene Nudeln mit Huhn, Krabben, Schwein, Curry & Ei", enDesc: "Fried noodles with chicken, prawns, pork, curry & egg", price: "14,90 €" },
+      { cat: "riceNoodles", num: "22", deName: "Gebratener Reis mit Hühnerfleisch", enName: "Fried Rice with Chicken", deDesc: "Mit frischem Gemüse und Ei", enDesc: "With fresh vegetables and egg", price: "12,90 €", numPrice: 12.90 },
+      { cat: "riceNoodles", num: "26", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Nasi-Goreng", enName: "Nasi Goreng", deDesc: "Gebratener Reis mit Huhn, Krabben, Schwein, Curry & Ei", enDesc: "Fried rice with chicken, prawns, pork, curry & egg", price: "14,90 €", numPrice: 14.90 },
+      { cat: "riceNoodles", num: "31", deName: "Gebratene Nudeln mit Hühnerfleisch", enName: "Fried Noodles with Chicken", deDesc: "Mit Ei aus dem Wok", enDesc: "Wok-fried noodles with chicken and egg", price: "13,90 €", numPrice: 13.90 },
+      { cat: "riceNoodles", num: "32", deName: "Nudeln Spezial", enName: "Special Fried Noodles", deDesc: "Mit Krabben, Huhn, Schwein, Gemüse und Ei", enDesc: "With prawns, chicken, pork, vegetables and egg", price: "14,90 €", numPrice: 14.90 },
+      { cat: "riceNoodles", num: "35", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Bami-Goreng", enName: "Bami Goreng", deDesc: "Gebratene Nudeln mit Huhn, Krabben, Schwein, Curry & Ei", enDesc: "Fried noodles with chicken, prawns, pork, curry & egg", price: "14,90 €", numPrice: 14.90 },
 
       // Chicken, Pork & Beef
       { cat: "meat", num: "41", deName: "Hühnerbrust Chop-Suey", enName: "Chicken Chop Suey", deDesc: "Zarte Hühnerbrust mit verschiedenem Gemüse", enDesc: "Chicken breast stir-fried with mixed vegetables", price: null },
       { cat: "meat", num: "42", tagDe: "Scharf", tagEn: "Spicy", deName: "Hühnerbrust nach Gum-Pao Art", enName: "Kung Pao Chicken", deDesc: "Mit Gemüse in würzig-scharfer Soße", enDesc: "With vegetables in spicy Kung Pao sauce", price: null },
-      { cat: "meat", num: "44", deName: "Hühnerbrust knusprig", enName: "Crispy Chicken Breast", deDesc: "Goldbraun gebacken", enDesc: "Golden crispy breaded chicken breast", price: "13,90 €" },
+      { cat: "meat", num: "44", deName: "Hühnerbrust knusprig", enName: "Crispy Chicken Breast", deDesc: "Goldbraun gebacken", enDesc: "Golden crispy breaded chicken breast", price: "13,90 €", numPrice: 13.90 },
       { cat: "meat", num: "45", deName: "Hühnerbrust nach Shanghai Art", enName: "Shanghai Style Chicken", deDesc: "Mit Erdnusssoße und Gemüse", enDesc: "With peanut sauce and vegetables", price: null },
-      { cat: "meat", num: "46", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Curry Huhn", enName: "Curry Chicken", deDesc: "Mit Bambussprossen, Paprika, Mango und Curry-Soße", enDesc: "With bamboo shoots, bell pepper, mango & curry sauce", price: "14,90 €" },
-      { cat: "meat", num: "52", tagDe: "Scharf", tagEn: "Spicy", deName: "Schweinefleisch nach Gum-Pao Art", enName: "Kung Pao Pork", deDesc: "Wok-gebraten mit Gemüse in pikanter Soße", enDesc: "Wok-fried pork with vegetables in spicy sauce", price: "14,90 €" },
-      { cat: "meat", num: "53", deName: "Schweinefleisch gebacken süß-sauer", enName: "Crispy Sweet & Sour Pork", deDesc: "Mit Ananas und klassischer süß-saurer Soße", enDesc: "With pineapple and classic sweet & sour sauce", price: "14,90 €" },
-      { cat: "meat", num: "60/61", deName: "Rindfleisch mit verschiedenem Gemüse", enName: "Beef with Mixed Vegetables", deDesc: "Zart gebratenes Rindfleisch aus dem Wok", enDesc: "Tender wok-seared beef with crisp vegetables", price: "16,90 €" },
+      { cat: "meat", num: "46", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Curry Huhn", enName: "Curry Chicken", deDesc: "Mit Bambussprossen, Paprika, Mango und Curry-Soße", enDesc: "With bamboo shoots, bell pepper, mango & curry sauce", price: "14,90 €", numPrice: 14.90 },
+      { cat: "meat", num: "52", tagDe: "Scharf", tagEn: "Spicy", deName: "Schweinefleisch nach Gum-Pao Art", enName: "Kung Pao Pork", deDesc: "Wok-gebraten mit Gemüse in pikanter Soße", enDesc: "Wok-fried pork with vegetables in spicy sauce", price: "14,90 €", numPrice: 14.90 },
+      { cat: "meat", num: "53", deName: "Schweinefleisch gebacken süß-sauer", enName: "Crispy Sweet & Sour Pork", deDesc: "Mit Ananas und klassischer süß-saurer Soße", enDesc: "With pineapple and classic sweet & sour sauce", price: "14,90 €", numPrice: 14.90 },
+      { cat: "meat", num: "60/61", deName: "Rindfleisch mit verschiedenem Gemüse", enName: "Beef with Mixed Vegetables", deDesc: "Zart gebratenes Rindfleisch aus dem Wok", enDesc: "Tender wok-seared beef with crisp vegetables", price: "16,90 €", numPrice: 16.90 },
 
-      // Duck & Seafood / Chef Specials
-      { cat: "duckSeafood", num: "71", deName: "Ofenfrische Ente", enName: "Oven-Roasted Crispy Duck", deDesc: "Geröstet und knusprig mit verschiedenem Gemüse", enDesc: "Crispy roasted duck with mixed vegetables", price: "18,90 €" },
-      { cat: "duckSeafood", num: "72", tagDe: "Scharf", tagEn: "Spicy", deName: "Knusprige Ente nach Gum-Pao Art", enName: "Crispy Kung Pao Duck", deDesc: "Geröstete Ente mit Gemüse in scharfer Soße", enDesc: "Crispy duck in spicy Kung Pao sauce", price: "17,90 €" },
-      { cat: "duckSeafood", deName: "Knusprige Ente süß-sauer", enName: "Crispy Duck Sweet & Sour", deDesc: "Geröstete Ente mit Ananas und süß-saurer Soße", enDesc: "Crispy duck with sweet & sour sauce", price: "17,90 €" },
-      { cat: "duckSeafood", deName: "Knusprige Ente nach Shanghai Art", enName: "Crispy Duck Shanghai Style", deDesc: "Mit aromatischer Erdnusssoße", enDesc: "With rich peanut sauce", price: "17,90 €" },
-      { cat: "duckSeafood", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Knusprige Ente mit Curry-Soße", enName: "Crispy Duck with Curry Sauce", deDesc: "Mit frischem Gemüse und Curry", enDesc: "With fresh vegetables and curry sauce", price: "17,90 €" },
-      { cat: "duckSeafood", num: "406", deName: "Hotcook-Ente", enName: "Hotcook Duck", deDesc: "Knusprige Ente mit Knoblauch, Gemüse und extra Soße", enDesc: "Crispy duck with garlic, vegetables & special sauce", price: "18,90 €" },
-      { cat: "duckSeafood", num: "409", deName: "Chef Topf", enName: "Chef's Pot", deDesc: "Huhn, Schwein, Rind, Garnelen & knusprige Ente mit Curry & Gemüse", enDesc: "Chicken, pork, beef, prawns & crispy duck with curry & veg", price: "18,90 €" },
-      { cat: "duckSeafood", num: "410", deName: "Garnelen-Glasnudeln", enName: "Prawns with Glass Noodles", deDesc: "Gebratene Garnelen mit Glasnudeln und Gemüse", enDesc: "Stir-fried prawns with glass noodles and vegetables", price: "17,90 €" },
-      { cat: "duckSeafood", num: "411", deName: "Topf á la Mara", enName: "Seafood Pot à la Mara", deDesc: "Gebratene Sepia, Garnelen, Fisch und Gemüse", enDesc: "Stir-fried squid, prawns, fish and vegetables", price: "18,90 €" },
+      // Duck & Seafood
+      { cat: "duckSeafood", num: "71", deName: "Ofenfrische Ente", enName: "Oven-Roasted Crispy Duck", deDesc: "Geröstet und knusprig mit verschiedenem Gemüse", enDesc: "Crispy roasted duck with mixed vegetables", price: "18,90 €", numPrice: 18.90 },
+      { cat: "duckSeafood", num: "72", tagDe: "Scharf", tagEn: "Spicy", deName: "Knusprige Ente nach Gum-Pao Art", enName: "Crispy Kung Pao Duck", deDesc: "Geröstete Ente mit Gemüse in scharfer Soße", enDesc: "Crispy duck in spicy Kung Pao sauce", price: "17,90 €", numPrice: 17.90 },
+      { cat: "duckSeafood", deName: "Knusprige Ente süß-sauer", enName: "Crispy Duck Sweet & Sour", deDesc: "Geröstete Ente mit Ananas und süß-saurer Soße", enDesc: "Crispy duck with sweet & sour sauce", price: "17,90 €", numPrice: 17.90 },
+      { cat: "duckSeafood", deName: "Knusprige Ente nach Shanghai Art", enName: "Crispy Duck Shanghai Style", deDesc: "Mit aromatischer Erdnusssoße", enDesc: "With rich peanut sauce", price: "17,90 €", numPrice: 17.90 },
+      { cat: "duckSeafood", tagDe: "Leicht scharf", tagEn: "Mildly spicy", deName: "Knusprige Ente mit Curry-Soße", enName: "Crispy Duck with Curry Sauce", deDesc: "Mit frischem Gemüse und Curry", enDesc: "With fresh vegetables and curry sauce", price: "17,90 €", numPrice: 17.90 },
+      { cat: "duckSeafood", num: "406", deName: "Hotcook-Ente", enName: "Hotcook Duck", deDesc: "Knusprige Ente mit Knoblauch, Gemüse und extra Soße", enDesc: "Crispy duck with garlic, vegetables & special sauce", price: "18,90 €", numPrice: 18.90 },
+      { cat: "duckSeafood", num: "409", deName: "Chef Topf", enName: "Chef's Pot", deDesc: "Huhn, Schwein, Rind, Garnelen & knusprige Ente mit Curry & Gemüse", enDesc: "Chicken, pork, beef, prawns & crispy duck with curry & veg", price: "18,90 €", numPrice: 18.90 },
+      { cat: "duckSeafood", num: "410", deName: "Garnelen-Glasnudeln", enName: "Prawns with Glass Noodles", deDesc: "Gebratene Garnelen mit Glasnudeln und Gemüse", enDesc: "Stir-fried prawns with glass noodles and vegetables", price: "17,90 €", numPrice: 17.90 },
+      { cat: "duckSeafood", num: "411", deName: "Topf á la Mara", enName: "Seafood Pot à la Mara", deDesc: "Gebratene Sepia, Garnelen, Fisch und Gemüse", enDesc: "Stir-fried squid, prawns, fish and vegetables", price: "18,90 €", numPrice: 18.90 },
 
       // Lunch Specials
       { cat: "lunch", num: "301", deName: "Mittagsmenü: Chop-Suey mit Hühnerfleisch", enName: "Lunch: Chicken Chop Suey", deDesc: "Mittagsklassiker mit Reis", enDesc: "Lunch portion served with rice", price: null },
       { cat: "lunch", num: "305", deName: "Mittagsmenü: Royal Garden Teller", enName: "Lunch: Royal Garden Plate", deDesc: "Gemischte Fleischspezialität", enDesc: "Mixed meat lunch special", price: null },
-      { cat: "lunch", num: "308", deName: "Mittagsmenü: Knusprige Ente süß-sauer", enName: "Lunch: Crispy Duck Sweet & Sour", deDesc: "Geröstete Ente als Mittagsportion", enDesc: "Lunch portion crispy duck sweet & sour", price: "11,90 €" },
-      { cat: "lunch", num: "309", tagDe: "Scharf", tagEn: "Spicy", deName: "Mittagsmenü: Knusprige Ente Gum-Pao", enName: "Lunch: Crispy Kung Pao Duck", deDesc: "Geröstete Ente nach Gum-Pao Art", enDesc: "Lunch portion crispy spicy duck", price: "11,90 €" },
-      { cat: "lunch", num: "310", deName: "Mittagsmenü: Knusprige Ente Shanghai Art", enName: "Lunch: Crispy Duck Shanghai Style", deDesc: "Mit Erdnusssoße", enDesc: "With peanut sauce", price: "10,90 €" },
-      { cat: "lunch", num: "311", deName: "Mittagsmenü: Fischfilet Peking Art", enName: "Lunch: Peking Style Fish Fillet", deDesc: "Paniertes Fischfilet", enDesc: "Crispy breaded fish fillet", price: "10,90 €" },
-      { cat: "lunch", num: "312", tagDe: "Scharf", tagEn: "Spicy", deName: "Mittagsmenü: Rindfleisch Gum-Pao", enName: "Lunch: Kung Pao Beef", deDesc: "Pikantes Rindfleisch mit Gemüse", enDesc: "Spicy beef with vegetables", price: "10,90 €" },
-      { cat: "lunch", num: "313", deName: "Mittagsmenü: Rindfleisch mit Zwiebeln", enName: "Lunch: Beef with Onions", deDesc: "Herzhaft im Wok gebraten", enDesc: "Savory wok-fried beef with onions", price: "10,90 €" },
-      { cat: "lunch", num: "315", deName: "Mittagsmenü: Gebratener Reis mit Huhn", enName: "Lunch: Fried Rice with Chicken", deDesc: "Mit Hühnerfleisch, Gemüse und Ei", enDesc: "With chicken, vegetables and egg", price: "9,90 €" },
+      { cat: "lunch", num: "308", deName: "Mittagsmenü: Knusprige Ente süß-sauer", enName: "Lunch: Crispy Duck Sweet & Sour", deDesc: "Geröstete Ente als Mittagsportion", enDesc: "Lunch portion crispy duck sweet & sour", price: "11,90 €", numPrice: 11.90 },
+      { cat: "lunch", num: "309", tagDe: "Scharf", tagEn: "Spicy", deName: "Mittagsmenü: Knusprige Ente Gum-Pao", enName: "Lunch: Crispy Kung Pao Duck", deDesc: "Geröstete Ente nach Gum-Pao Art", enDesc: "Lunch portion crispy spicy duck", price: "11,90 €", numPrice: 11.90 },
+      { cat: "lunch", num: "310", deName: "Mittagsmenü: Knusprige Ente Shanghai Art", enName: "Lunch: Crispy Duck Shanghai Style", deDesc: "Mit Erdnusssoße", enDesc: "With peanut sauce", price: "10,90 €", numPrice: 10.90 },
+      { cat: "lunch", num: "311", deName: "Mittagsmenü: Fischfilet Peking Art", enName: "Lunch: Peking Style Fish Fillet", deDesc: "Paniertes Fischfilet", enDesc: "Crispy breaded fish fillet", price: "10,90 €", numPrice: 10.90 },
+      { cat: "lunch", num: "312", tagDe: "Scharf", tagEn: "Spicy", deName: "Mittagsmenü: Rindfleisch Gum-Pao", enName: "Lunch: Kung Pao Beef", deDesc: "Pikantes Rindfleisch mit Gemüse", enDesc: "Spicy beef with vegetables", price: "10,90 €", numPrice: 10.90 },
+      { cat: "lunch", num: "313", deName: "Mittagsmenü: Rindfleisch mit Zwiebeln", enName: "Lunch: Beef with Onions", deDesc: "Herzhaft im Wok gebraten", enDesc: "Savory wok-fried beef with onions", price: "10,90 €", numPrice: 10.90 },
+      { cat: "lunch", num: "315", deName: "Mittagsmenü: Gebratener Reis mit Huhn", enName: "Lunch: Fried Rice with Chicken", deDesc: "Mit Hühnerfleisch, Gemüse und Ei", enDesc: "With chicken, vegetables and egg", price: "9,90 €", numPrice: 9.90 },
 
       // Vegetarian
       { cat: "veg", num: "102", tagDe: "Scharf", tagEn: "Spicy", deName: "Gemüseplatte nach Gum-Pao Art", enName: "Kung Pao Vegetable Platter", deDesc: "Frisches Wok-Gemüse in scharfer Soße", enDesc: "Fresh wok vegetables in spicy Kung Pao sauce", price: null },
@@ -508,7 +692,7 @@
       { cat: "veg", deName: "Gemüseplatte mit Glasnudeln", enName: "Vegetables with Glass Noodles", deDesc: "Gebratenes Saisongemüse mit Glasnudeln", enDesc: "Stir-fried seasonal vegetables with glass noodles", price: null },
 
       // Desserts
-      { cat: "dessert", num: "201", deName: "Lychee", enName: "Lychee", deDesc: "Gekühlte Litschis", enDesc: "Chilled lychee fruit", price: "3,60 €" },
+      { cat: "dessert", num: "201", deName: "Lychee", enName: "Lychee", deDesc: "Gekühlte Litschis", enDesc: "Chilled lychee fruit", price: "3,60 €", numPrice: 3.60 },
       { cat: "dessert", num: "202", deName: "Lychee mit Vanilleeis", enName: "Lychee with Vanilla Ice Cream", deDesc: "Fruchtig und cremig", enDesc: "Sweet lychees with vanilla ice cream", price: null },
       { cat: "dessert", num: "203", deName: "Gebackene Banane mit Honig", enName: "Fried Banana with Honey", deDesc: "Knusprig ausgebacken", enDesc: "Golden crispy banana drizzled with honey", price: null },
       { cat: "dessert", num: "204", deName: "Gebackene Banane mit Vanilleeis", enName: "Fried Banana with Vanilla Ice Cream", deDesc: "Warm & kalt serviert", enDesc: "Served warm with vanilla ice cream", price: null },
@@ -518,6 +702,31 @@
 
     let currentLang = "de";
     let currentCat = "all";
+    const cart = {}; // index -> qty
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("resDate").value = todayStr;
+    document.getElementById("ordDate").value = todayStr;
+
+    function updateQty(idx, delta) {
+      const next = (cart[idx] || 0) + delta;
+      if (next <= 0) delete cart[idx];
+      else cart[idx] = next;
+      updateOrderButton();
+      renderMenu();
+      if (document.getElementById("orderModal").classList.contains("open")) {
+        renderCart();
+      }
+    }
+
+    function totalCartCount() {
+      return Object.values(cart).reduce((a, b) => a + b, 0);
+    }
+
+    function updateOrderButton() {
+      const count = totalCartCount();
+      document.getElementById("openOrder").textContent = `${uiText[currentLang].btnOrder} (${count})`;
+    }
 
     function renderTabs() {
       const tabsEl = document.getElementById("categoryTabs");
@@ -544,20 +753,22 @@
       let totalShown = 0;
 
       activeCats.forEach(cat => {
-        const items = menuItems.filter(item => {
-          if (item.cat !== cat.id) return false;
-          if (!q) return true;
-          const haystack = `${item.num || ""} ${item.deName} ${item.enName} ${item.deDesc} ${item.enDesc}`.toLowerCase();
-          return haystack.includes(q);
-        });
+        const indexedItems = menuItems
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => {
+            if (item.cat !== cat.id) return false;
+            if (!q) return true;
+            const haystack = `${item.num || ""} ${item.deName} ${item.enName} ${item.deDesc} ${item.enDesc}`.toLowerCase();
+            return haystack.includes(q);
+          });
 
-        if (items.length === 0) return;
-        totalShown += items.length;
+        if (indexedItems.length === 0) return;
+        totalShown += indexedItems.length;
 
         const note = cat.id === "buffet" ? `<span class="section-note">${uiText[currentLang].exclDrinks}</span>` : "";
         html += `<div class="section-title"><span>${cat[currentLang]}</span>${note}</div>`;
 
-        items.forEach(item => {
+        indexedItems.forEach(({ item, idx }) => {
           const numBadge = item.num ? `<span class="item-num">#${item.num}</span>` : "";
           const name = currentLang === "de" ? item.deName : item.enName;
           const desc = currentLang === "de" ? item.deDesc : item.enDesc;
@@ -567,15 +778,27 @@
             ? `<div class="price">${item.price}</div>`
             : `<div class="price muted">${uiText[currentLang].onRequest}</div>`;
 
+          const qty = cart[idx] || 0;
+          const actionHtml = qty === 0
+            ? `<button class="add-btn" onclick="updateQty(${idx}, 1)">${uiText[currentLang].add}</button>`
+            : `<div class="qty-control">
+                <button class="qty-btn" onclick="updateQty(${idx}, -1)">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+              </div>`;
+
           html += `
             <article class="card ${item.buffet ? "buffet-card" : ""}">
               <div class="item-row">
-                <div>
+                <div class="item-info">
                   <div class="item-name">${numBadge}${name}</div>
                   <div class="item-desc">${desc}</div>
                   ${tagHtml}
                 </div>
-                ${priceHtml}
+                <div class="item-right">
+                  ${priceHtml}
+                  ${actionHtml}
+                </div>
               </div>
             </article>
           `;
@@ -588,6 +811,81 @@
       container.innerHTML = html;
     }
 
+    function getCartSummary() {
+      let sum = 0;
+      let hasUnpriced = false;
+      const lines = [];
+
+      Object.entries(cart).forEach(([idxStr, qty]) => {
+        const item = menuItems[Number(idxStr)];
+        const name = currentLang === "de" ? item.deName : item.enName;
+        const num = item.num ? `#${item.num} ` : "";
+        if (item.numPrice) sum += item.numPrice * qty;
+        else hasUnpriced = true;
+        lines.push({
+          idx: Number(idxStr),
+          qty,
+          label: `${qty}x ${num}${item.deName}`,
+          displayName: `${num}${name}`,
+          priceStr: item.price || uiText[currentLang].onRequest
+        });
+      });
+
+      return { sum, hasUnpriced, lines };
+    }
+
+    function renderCart() {
+      const { sum, hasUnpriced, lines } = getCartSummary();
+      const listEl = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotalRow");
+      const formEl = document.getElementById("orderForm");
+
+      if (lines.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:16px 8px;">${uiText[currentLang].cartEmpty}</div>`;
+        totalEl.innerHTML = "";
+        formEl.style.display = "none";
+        return;
+      }
+
+      formEl.style.display = "block";
+      listEl.innerHTML = lines.map(l => `
+        <div class="cart-row">
+          <div style="flex:1; min-width:0;">
+            <div><strong>${l.displayName}</strong></div>
+            <div style="font-size:12px; color:var(--muted);">${l.priceStr}</div>
+          </div>
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="updateQty(${l.idx}, -1)">−</button>
+            <span class="qty-val">${l.qty}</span>
+            <button type="button" class="qty-btn" onclick="updateQty(${l.idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      const formattedSum = sum.toFixed(2).replace(".", ",") + " €";
+      const extra = hasUnpriced ? uiText[currentLang].plusCardNote : "";
+      totalEl.innerHTML = `<span>${uiText[currentLang].totalLabel}</span><span>${formattedSum}${extra}</span>`;
+    }
+
+    function buildOrderEmailText() {
+      const { sum, hasUnpriced, lines } = getCartSummary();
+      const name = document.getElementById("ordName").value.trim() || "-";
+      const phone = document.getElementById("ordPhone").value.trim() || "-";
+      const date = document.getElementById("ordDate").value || "-";
+      const time = document.getElementById("ordTime").value || "-";
+      const notes = document.getElementById("ordNotes").value.trim() || "-";
+      const totalStr = sum.toFixed(2).replace(".", ",") + " €" + (hasUnpriced ? " (+ Preise lt. Karte)" : "");
+
+      const itemList = lines.map(l => `- ${l.label} (${l.priceStr})`).join("\n");
+      const subject = `Vorbestellung zur Abholung: ${name} (${date} ${time})`;
+      const body =
+        `Guten Tag liebes Asia-Garden-Team,\n\nich möchte gerne folgende Gerichte zur Abholung vorbestellen (Zahlung vor Ort):\n\n` +
+        `${itemList}\n\nGeschätzte Summe: ${totalStr}\n\n` +
+        `Name: ${name}\nTelefon: ${phone}\nAbholung: ${date} um ${time} Uhr\nHinweise: ${notes}\n\nVielen Dank!`;
+
+      return { subject, body };
+    }
+
     function applyLanguage(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
@@ -597,6 +895,7 @@
         if (t[k]) el.textContent = t[k];
       });
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("backTopBtn").textContent = t.backTop;
       document.getElementById("btnCall").textContent = t.btnCall;
       document.getElementById("openReserve").textContent = t.btnReserve;
       document.getElementById("modalTitle").textContent = t.modalTitle;
@@ -606,7 +905,17 @@
       document.getElementById("lblTime").textContent = t.lblTime;
       document.getElementById("lblNotes").textContent = t.lblNotes;
       document.getElementById("btnSendEmail").textContent = t.btnSendEmail;
+      document.getElementById("orderModalTitle").textContent = t.orderModalTitle;
+      document.getElementById("payNote").textContent = t.payNote;
+      document.getElementById("lblOrdName").textContent = t.lblOrdName;
+      document.getElementById("lblOrdPhone").textContent = t.lblOrdPhone;
+      document.getElementById("lblOrdDate").textContent = t.lblOrdDate;
+      document.getElementById("lblOrdTime").textContent = t.lblOrdTime;
+      document.getElementById("lblOrdNotes").textContent = t.lblOrdNotes;
+      document.getElementById("btnSendOrder").textContent = t.btnSendOrder;
+      document.getElementById("btnCopyOrder").textContent = t.btnCopyOrder;
       document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      updateOrderButton();
       renderTabs();
       renderMenu();
     }
@@ -616,10 +925,31 @@
     });
     document.getElementById("searchInput").addEventListener("input", renderMenu);
 
-    const modal = document.getElementById("reserveModal");
-    document.getElementById("openReserve").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("closeReserve").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    const backTopBtn = document.getElementById("backTopBtn");
+    window.addEventListener("scroll", () => {
+      backTopBtn.classList.toggle("visible", window.scrollY > 280);
+    });
+    backTopBtn.addEventListener("click", () => {
+      document.getElementById("controlsBar").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("openReserve").addEventListener("click", () => {
+      document.getElementById("reserveModal").classList.add("open");
+    });
+    document.getElementById("openOrder").addEventListener("click", () => {
+      renderCart();
+      document.getElementById("orderModal").classList.add("open");
+    });
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
 
     document.getElementById("reserveForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -633,6 +963,21 @@
         `Guten Tag,\n\nich möchte gerne einen Tisch reservieren:\n\nName: ${name}\nPersonen: ${guests}\nDatum: ${date}\nUhrzeit: ${time}\nHinweis: ${notes || "-"}\n\nVielen Dank!`
       );
       window.location.href = `mailto:info.asiagarden@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { subject, body } = buildOrderEmailText();
+      window.location.href = `mailto:info.asiagarden@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    document.getElementById("btnCopyOrder").addEventListener("click", () => {
+      const { subject, body } = buildOrderEmailText();
+      navigator.clipboard?.writeText(`${subject}\n\n${body}`).then(() => {
+        const btn = document.getElementById("btnCopyOrder");
+        btn.textContent = uiText[currentLang].copied;
+        setTimeout(() => { btn.textContent = uiText[currentLang].btnCopyOrder; }, 2000);
+      });
     });
 
     applyLanguage("de");
